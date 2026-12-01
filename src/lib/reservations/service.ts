@@ -57,7 +57,7 @@ export function computeStartsAtUtc(dateKey: string, timeLocal: string): Date | n
 }
 
 /** Tiempo que un “Esperando pago” ocupa el horario si no se configura otra cosa. */
-const DEFAULT_PENDING_TTL_MINUTES = 60;
+export const DEFAULT_PENDING_TTL_MINUTES = 30;
 
 function pendingTtlMs(): number {
   const raw = process.env.PENDING_RESERVATION_TTL_MINUTES;
@@ -1106,8 +1106,10 @@ export async function updateMpWebhookEvent(
 }
 
 /**
- * Cancela pending_payment vencidos. No corre solo: Analia eligió manejarlos desde el panel.
- * Queda para reactivar la opción 1 si más adelante lo pide.
+ * Cancela los "Esperando pago" vencidos (`paymentDeadlineAt` pasado). El horario ya se libera solo
+ * en `slotOccupancyMongoFilter`; esto deja el estado al día para el panel. Se llama al abrir la
+ * agenda y la ficha de la clienta. Si paga tarde: con la reserva ya cancelada acá, el webhook
+ * reembolsa; si todavía no se canceló y nadie confirmó ese horario, el turno se confirma.
  */
 export async function expirePendingReservations(db: Db): Promise<number> {
   const now = new Date();

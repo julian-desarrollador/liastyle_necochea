@@ -54,7 +54,8 @@ export function salonConcurrentCapAtInstant(dateKey: string, instantMs: number):
 const COLLECTION = "reservations";
 
 /**
- * `holding`: confirmed + pending_payment (el horario no se ofrece hasta que Analia cancele o se pague).
+ * `holding`: confirmed + pending_payment todavía dentro de su plazo de pago (`paymentDeadlineAt`).
+ *   Vencido el plazo, el horario vuelve a ofrecerse aunque la reserva no se haya cancelado todavía.
  * `confirmed`: solo turnos ya pagados/confirmados (para decidir quién gana si dos pagan a la vez).
  */
 export type SlotOccupancyMode = "holding" | "confirmed";
@@ -88,7 +89,15 @@ export function slotOccupancyMongoFilter(occupancy: SlotOccupancyMode): Record<s
   if (occupancy === "confirmed") {
     return { reservationStatus: "confirmed" };
   }
-  return { reservationStatus: { $in: ["confirmed", "pending_payment"] } };
+  return {
+    $or: [
+      { reservationStatus: "confirmed" },
+      {
+        reservationStatus: "pending_payment",
+        $or: [{ paymentDeadlineAt: { $gt: new Date() } }, { paymentDeadlineAt: { $exists: false } }],
+      },
+    ],
+  };
 }
 
 function occupancyQuery(

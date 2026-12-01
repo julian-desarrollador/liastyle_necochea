@@ -30,3 +30,20 @@ export function treatmentRequiresPublicDeposit(treatmentId: string): boolean {
   if (!isPublicOnlineDepositEnabled()) return false;
   return !NO_DEPOSIT_IDS.has(treatmentId.trim());
 }
+
+/**
+ * ¿Esta reserva de la web paga seña? La usan el servidor y la pantalla de turnos.
+ * Si Analia marcó a la clienta con "Cobrar seña" (`manual_charge`), paga siempre: con la seña
+ * general apagada y con cualquier servicio (el motivo es que faltó, no el servicio).
+ */
+export function publicBookingRequiresDeposit(input: {
+  treatmentIds: string[];
+  depositExempt: boolean;
+  depositSource: string | null | undefined;
+  depositAmountArs: number;
+}): boolean {
+  if (!(input.depositAmountArs > 0)) return false;
+  if (input.depositSource === "manual_charge") return true;
+  if (input.depositExempt) return false;
+  return input.treatmentIds.some((id) => treatmentRequiresPublicDeposit(id));
+}

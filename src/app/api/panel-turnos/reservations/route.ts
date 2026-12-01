@@ -5,6 +5,7 @@ import { listAgendaBlocksForCalendarMonth, type SalonAgendaBlockDoc } from "@/li
 import { getDb } from "@/lib/mongodb";
 import { verifyPanelCookie } from "@/lib/panel-turnos-auth";
 import { listReservationsForCalendarMonth } from "@/lib/reservations/admin-queries";
+import { expirePendingReservations } from "@/lib/reservations/service";
 import type { ReservationDoc } from "@/lib/reservations/types";
 
 function serialize(r: ReservationDoc) {
@@ -85,6 +86,7 @@ export async function GET(request: Request) {
 
   try {
     const db = await getDb();
+    await expirePendingReservations(db);
     const [list, blocks] = await Promise.all([
       listReservationsForCalendarMonth(db, y, m),
       listAgendaBlocksForCalendarMonth(db, y, m),

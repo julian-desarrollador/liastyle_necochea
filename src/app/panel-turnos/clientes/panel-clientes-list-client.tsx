@@ -163,6 +163,11 @@ export function PanelClientesListClient() {
                         {c.depositExemptSource === "manual_exempt" ? " · manual" : ""}
                       </span>
                     ) : null}
+                    {c.depositExemptSource === "manual_charge" ? (
+                      <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold tracking-wide text-amber-800 uppercase">
+                        Paga seña
+                      </span>
+                    ) : null}
                   </div>
                   <p className="mt-0.5 truncate text-[14px] text-gray-500">{c.customerPhone}</p>
                   <p className="mt-1 text-[13px] text-gray-400">

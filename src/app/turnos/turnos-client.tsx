@@ -18,7 +18,10 @@ import {
   formatSalonDisplayDate,
   isLikelyWhatsappNumber,
 } from "@/lib/booking/salon-availability";
-import { treatmentRequiresPublicDeposit } from "@/lib/reservations/public-deposit";
+import {
+  publicBookingRequiresDeposit,
+  treatmentRequiresPublicDeposit,
+} from "@/lib/reservations/public-deposit";
 import { DepositCancelPolicyNotice } from "@/components/deposit-cancel-policy-notice";
 import { findSalonTreatmentById } from "@/lib/treatments/catalog";
 import type { TreatmentCategory } from "@/lib/treatments/catalog";
@@ -62,6 +65,8 @@ export default function TurnosClient({ initialTreatment = "" }: TurnosClientProp
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [depositExempt, setDepositExempt] = useState(false);
+  /** De dónde sale la regla de seña de esta clienta (`manual_charge` = Analia le cobra seña). */
+  const [depositSource, setDepositSource] = useState<string | null>(null);
   const [sessionStatus, setSessionStatus] = useState<"unknown" | "guest" | "authed">("unknown");
   const [sessionDisplayName, setSessionDisplayName] = useState<string | null>(null);
   /** Horarios con solapes resueltos en servidor; `undefined` = no aplica, `null` = cargando. */
@@ -123,7 +128,12 @@ export default function TurnosClient({ initialTreatment = "" }: TurnosClientProp
   }, [selectedServiceIds]);
   const primaryService = selectedServices[0];
   const treatmentNeedsDeposit = selectedServices.some((s) => treatmentRequiresPublicDeposit(s.id));
-  const requiresDeposit = treatmentNeedsDeposit && !depositExempt;
+  const requiresDeposit = publicBookingRequiresDeposit({
+    treatmentIds: selectedServiceIds,
+    depositExempt,
+    depositSource,
+    depositAmountArs: depositSummary?.depositAmountArs ?? 0,
+  });
 
   const hasSlot = Boolean(selectedServices.length > 0 && selectedDate && selectedTime);
   const datosComplete = Boolean(
@@ -216,6 +226,7 @@ export default function TurnosClient({ initialTreatment = "" }: TurnosClientProp
   useEffect(() => {
     if (!isLikelyWhatsappNumber(customerPhone)) {
       setDepositExempt(false);
+      setDepositSource(null);
       return;
     }
     let cancelled = false;
@@ -227,10 +238,16 @@ export default function TurnosClient({ initialTreatment = "" }: TurnosClientProp
             { cache: "no-store" },
           );
           if (!res.ok || cancelled) return;
-          const data = (await res.json()) as { depositExempt?: boolean };
-          if (!cancelled) setDepositExempt(Boolean(data.depositExempt));
+          const data = (await res.json()) as { depositExempt?: boolean; source?: string };
+          if (!cancelled) {
+            setDepositExempt(Boolean(data.depositExempt));
+            setDepositSource(data.source ?? null);
+          }
         } catch {
-          if (!cancelled) setDepositExempt(false);
+          if (!cancelled) {
+            setDepositExempt(false);
+            setDepositSource(null);
+          }
         }
       })();
     }, 350);
@@ -834,7 +851,8 @@ export default function TurnosClient({ initialTreatment = "" }: TurnosClientProp
                   ) : null}
                   {requiresDeposit ? (
                     <p className="mt-3 text-[11px] leading-snug text-[#7f7c7a]">
-                      El turno se confirma cuando Mercado Pago acredita el pago (no al volver del navegador).
+                      El turno se confirma cuando Mercado Pago acredita el pago. Si no se paga en 30 minutos, el
+                      horario se libera.
                     </p>
                   ) : (
                     <p className="mt-3 text-[11px] leading-snug text-[#7f7c7a]">

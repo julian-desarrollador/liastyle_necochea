@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/lib/mongodb";
 import { parseCreateReservationBody } from "@/lib/reservations/parse-body";
 import { resolveDepositExemptForPhone } from "@/lib/reservations/deposit-exempt";
-import { treatmentRequiresPublicDeposit } from "@/lib/reservations/public-deposit";
-import { findSalonTreatmentById } from "@/lib/treatments/catalog";
+import { publicBookingRequiresDeposit } from "@/lib/reservations/public-deposit";
+import { findSalonTreatmentById, type SalonTreatment } from "@/lib/treatments/catalog";
+import { summarizeDepositForTreatments } from "@/lib/treatments/deposit";
 import {
   insertPendingReservation,
   insertPublicConfirmedReservationWithoutPayment,
@@ -31,9 +32,18 @@ export async function POST(request: Request) {
     if (normalizedIds.length === 0 || normalizedIds.some((id) => !findSalonTreatmentById(id))) {
       return NextResponse.json({ error: "Tratamiento inválido.", code: "INVALID_TREATMENT" }, { status: 400 });
     }
-    const treatmentNeedsDeposit = normalizedIds.some((id) => treatmentRequiresPublicDeposit(id));
     const depositStatus = await resolveDepositExemptForPhone(db, parsed.value.customerPhone);
-    const needsDeposit = treatmentNeedsDeposit && !depositStatus.depositExempt;
+    const deposit = summarizeDepositForTreatments(
+      normalizedIds
+        .map((id) => findSalonTreatmentById(id))
+        .filter((t): t is SalonTreatment => Boolean(t)),
+    );
+    const needsDeposit = publicBookingRequiresDeposit({
+      treatmentIds: normalizedIds,
+      depositExempt: depositStatus.depositExempt,
+      depositSource: depositStatus.source,
+      depositAmountArs: deposit.depositAmountArs,
+    });
 
     if (needsDeposit) {
       const result = await insertPendingReservation(db, parsed.value);

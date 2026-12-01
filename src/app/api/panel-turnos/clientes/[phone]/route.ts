@@ -12,7 +12,7 @@ import {
 } from "@/lib/panel/update-client-identity";
 import { verifyPanelCookie } from "@/lib/panel-turnos-auth";
 import { listReservationsByPhoneDigits } from "@/lib/reservations/admin-queries";
-import { ensureReservationIndexes } from "@/lib/reservations/service";
+import { ensureReservationIndexes, expirePendingReservations } from "@/lib/reservations/service";
 import { InvalidCustomerBirthError, parseCustomerBirthInput } from "@/lib/vip/client-birthday";
 import {
   getCustomerBirthForPhone,
@@ -42,6 +42,7 @@ export async function GET(_request: Request, context: { params: Promise<{ phone:
   try {
     const db = await getDb();
     await ensureReservationIndexes(db);
+    await expirePendingReservations(db);
     const visits = await listReservationsByPhoneDigits(db, canonical);
     if (visits.length === 0) {
       return NextResponse.json({ error: "Clienta no encontrada." }, { status: 404 });
