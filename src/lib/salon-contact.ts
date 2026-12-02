@@ -15,6 +15,6 @@ export function serviceInquiryWhatsAppUrl(treatmentName: string): string {
 export function colorTechnicalPriorAppointmentWhatsAppUrl(treatmentName?: string): string {
   const text = treatmentName?.trim()
     ? `Hola Analia! Me gustaría coordinar turno para ${treatmentName.trim()}.`
-    : "Hola Analia! Me gustaría coordinar turno para color técnico (diseño mechas con papel, Balayage, Air Touch o reflejos).";
+    : "Hola Analia! Tengo una consulta sobre color técnico (diseño de mechas, balayage o reflejos).";
   return salonWhatsAppUrl(text);
 }

@@ -717,7 +717,7 @@ function OptionsCard({
             {deposit.busy
               ? "Guardando…"
               : choice === "yes"
-                ? "Paga el 20% por Mercado Pago cuando reserva por la web."
+                ? "Paga seña por Mercado Pago cuando reserva por la web."
                 : "Reserva por la web sin pagar."}
           </p>
           {deposit.error ? (

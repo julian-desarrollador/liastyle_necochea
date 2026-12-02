@@ -16,6 +16,11 @@ export type CambioEstructuraBookingGroup = {
 
 export const CAMBIO_ESTRUCTURA_BOOKING_GROUPS: CambioEstructuraBookingGroup[] = [
   {
+    id: "diagnostico",
+    title: "Cita diagnóstico · sin costo",
+    treatmentIds: ["cita-diagnostico"],
+  },
+  {
     id: "permanente",
     title: "Rulos permanente",
     treatmentIds: ["permanente-corto", "permanente-medio", "permanente-largo"],

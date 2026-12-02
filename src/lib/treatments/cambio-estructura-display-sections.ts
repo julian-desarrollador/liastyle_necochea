@@ -20,6 +20,11 @@ export type CambioEstructuraDisplayGroup = {
 
 export const CAMBIO_ESTRUCTURA_DISPLAY_GROUPS: CambioEstructuraDisplayGroup[] = [
   {
+    id: "cita-diagnostico",
+    title: "Cita diagnóstico",
+    treatmentIds: ["cita-diagnostico"],
+  },
+  {
     id: "permanente",
     title: "Rulos permanente",
     treatmentIds: ["permanente-corto", "permanente-medio", "permanente-largo"],

@@ -34,7 +34,7 @@ export const SERVICE_PAGE_CATEGORY_COPY: Record<
       crecimiento:
         "Se cubre con el tono deseado solo en el nuevo crecimiento. Incluye cierre técnico y modelado.",
       tecnico:
-        "Color técnico: es cuando hay que decolorar para aclarar el cabello. Incluye reflejos con gorra, balayage, air touch, diseño de mechas o decapage (quitar el pigmento artificial para cambiar el tono o matiz).",
+        "Color técnico: es cuando hay que decolorar para aclarar el cabello. Incluye reflejos con gorra, balayage, diseño de mechas o decapage (quitar el pigmento artificial para cambiar el tono o matiz).",
     },
   },
   Tratamientos: {
@@ -71,6 +71,8 @@ export const SERVICE_EDUCATIONAL_DESCRIPTIONS: Record<string, string> = {
   "peinado-ondas": "",
 
   // --- Color ---
+  "cita-diagnostico":
+    "Es cuando querés realizarte un proceso de decoloración, cambiar de color o hacerte un alisado. Sin costo.",
   "correccion-color":
     "Es cuando hay varios colores y queremos lograr un color uniforme. El valor varía según diagnóstico.",
   "color-crecimiento": "",
@@ -78,13 +80,11 @@ export const SERVICE_EDUCATIONAL_DESCRIPTIONS: Record<string, string> = {
   "color-global":
     "Es cuando hacés un tono sobre tu cabello natural, o tu tono artificial está desmerecido. Incluye cierre técnico y modelado.",
   "mechas-papel":
-    "Mechas diseñadas con papel. Incluye cierre técnico, Plex y modelado. El valor puede variar según procesos químicos previos.",
+    "Mechas diseñadas con papel. Incluye cierre técnico, Plex y modelado. El valor puede variar según procesos químicos previos. Para reservar se abona una seña del 50%.",
   balayage:
-    "Iluminación con técnica balayage. Incluye cierre técnico, Plex y modelado. El valor puede variar según procesos químicos previos.",
-  "air-touch":
-    "Iluminación con técnica Air Touch. Incluye cierre técnico, Plex y modelado. El valor puede variar según procesos químicos previos.",
+    "Iluminación con técnica balayage. Incluye cierre técnico, Plex y modelado. El valor puede variar según procesos químicos previos. Para reservar se abona una seña del 50%.",
   "reflejos-gorra":
-    "Reflejos con gorra, diseño personalizado. Incluye cierre técnico, Plex y modelado.",
+    "Reflejos con gorra, diseño personalizado. Incluye cierre técnico, Plex y modelado. Para reservar se abona una seña del 50%.",
 
   // --- Tratamientos ---
   "botox-cauterizado": "",

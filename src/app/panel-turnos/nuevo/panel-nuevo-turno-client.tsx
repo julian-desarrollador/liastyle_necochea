@@ -480,7 +480,7 @@ export function PanelNuevoTurnoClient() {
       setDateStepConfirmed(false);
     },
     comboHintText:
-      "Podés elegir hasta 4 servicios. Alisado vegano, diseño mechas con papel, Balayage y Air Touch van solos en el turno.",
+      "Podés elegir hasta 4 servicios. La cita diagnóstico, mechas, balayage, reflejos, alisado y permanente van solos en el turno.",
     comboDurationLabel: totalSelectedDurationLabel,
     comboAlertText: serviceLimitHint,
     variant: "light" as const,

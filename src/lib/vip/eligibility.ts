@@ -4,6 +4,7 @@ import {
   type CustomerReservationPublic,
 } from "@/lib/reservations/customer-public-serialize";
 import type { ReservationDoc } from "@/lib/reservations/types";
+import { CITA_DIAGNOSTICO_ID } from "@/lib/treatments/catalog";
 
 /** Umbral de visitas realizadas para VIP automático. */
 export const VIP_VISIT_THRESHOLD = 10;
@@ -29,6 +30,8 @@ export function countPastVisits(
   for (const r of reservations) {
     const publicRow: CustomerReservationPublic =
       "_id" in r ? serializeReservationForCustomer(r) : r;
+    // La cita diagnóstico es gratis y no es un trabajo: no suma para VIP.
+    if (publicRow.treatmentId === CITA_DIAGNOSTICO_ID) continue;
     if (isPastSessionForHistory(publicRow, nowMs)) n += 1;
   }
   return n;

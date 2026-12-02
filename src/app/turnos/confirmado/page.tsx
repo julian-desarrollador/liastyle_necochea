@@ -93,7 +93,7 @@ export default async function TurnoConfirmadoPage({ searchParams }: ConfirmPageP
           {hasDeposit ? (
             <div className="mt-3 rounded-xl border border-[var(--premium-gold-light)]/25 bg-[var(--premium-gold-light)]/8 px-3 py-3">
               <p className="text-[10px] font-bold tracking-[0.12em] text-[var(--premium-gold-light)] uppercase">
-                Seña abonada (20%)
+                Seña abonada
               </p>
               <p className="mt-1 font-heading text-[20px] font-semibold text-[#1c1b1b]">
                 {depositPriceIsFrom ? "Desde " : ""}

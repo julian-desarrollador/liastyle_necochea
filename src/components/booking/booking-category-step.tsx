@@ -82,7 +82,9 @@ export function BookingCategoryStep({
           {selectedDurationLabel ? (
             <p className="mt-1 text-[12px] text-[#7f7c7a]">{selectedDurationLabel}</p>
           ) : null}
-          {isPublicOnlineDepositEnabled() && depositSummary && depositSummary.depositAmountArs > 0 ? (
+          {(isPublicOnlineDepositEnabled() || depositSummary?.depositAlways) &&
+          depositSummary &&
+          depositSummary.depositAmountArs > 0 ? (
             <p className="mt-1.5 text-[12px] font-medium text-[#1c1b1b]">
               Seña: {depositSummary.priceIsFrom ? "desde " : ""}
               {formatArs(depositSummary.depositAmountArs)}

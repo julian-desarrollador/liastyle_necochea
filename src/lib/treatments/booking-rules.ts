@@ -10,13 +10,31 @@ export const SOLO_COMBO_TREATMENT_IDS = new Set([
   "balayage-corto",
   "balayage-medio",
   "balayage-largo",
-  "air-touch-corto",
-  "air-touch-medio",
-  "air-touch-largo",
   "mechas-papel-corto",
   "mechas-papel-medio",
   "mechas-papel-largo",
+  "reflejos-gorra-corto",
+  "reflejos-gorra-medio",
+  "reflejos-gorra-largo",
+  "cita-diagnostico",
 ]);
+
+/** Aviso cuando se intenta combinar un servicio que va solo en el turno. */
+export function soloTreatmentMessage(id: string): string {
+  if (id === "cita-diagnostico") {
+    return "La cita diagnóstico se reserva sola. Si querés otro servicio, sacá un turno aparte.";
+  }
+  if (id.startsWith("alisado-vegano")) {
+    return "El alisado vegano no se puede combinar con otros servicios en el mismo turno.";
+  }
+  if (id.startsWith("permanente-")) {
+    return "El permanente no se puede combinar con otros servicios en el mismo turno.";
+  }
+  if (id.startsWith("balayage") || id.startsWith("mechas-papel") || id.startsWith("reflejos-gorra")) {
+    return "Mechas, balayage y reflejos se reservan solos, sin otros servicios en el mismo turno.";
+  }
+  return "Este servicio no se puede combinar con otros en el mismo turno.";
+}
 
 export function isSoloComboTreatmentId(id: string): boolean {
   return SOLO_COMBO_TREATMENT_IDS.has(id.trim());
@@ -33,17 +51,7 @@ export function validateServiceCombo(serviceIds: string[]): string | null {
 
   const soloIds = unique.filter((id) => isSoloComboTreatmentId(id));
   if (soloIds.length > 0 && unique.length > 1) {
-    const id = soloIds[0];
-    if (id.startsWith("alisado-vegano")) {
-      return "El alisado vegano no se puede combinar con otros servicios en el mismo turno.";
-    }
-    if (id.startsWith("permanente-")) {
-      return "El permanente no se puede combinar con otros servicios en el mismo turno.";
-    }
-    if (id.startsWith("balayage") || id.startsWith("air-touch") || id.startsWith("mechas-papel")) {
-      return "Diseño mechas con papel, Balayage y Air Touch no se pueden combinar con otros servicios en el mismo turno.";
-    }
-    return "Este servicio no se puede combinar con otros en el mismo turno.";
+    return soloTreatmentMessage(soloIds[0]);
   }
 
   const keratinaIdx = unique.indexOf("keratina");

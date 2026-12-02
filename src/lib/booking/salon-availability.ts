@@ -11,6 +11,8 @@ export type SalonTreatmentOption = {
   subtitle: string;
   bookingNote?: string;
   category: TreatmentCategory;
+  /** Otras categorías donde también aparece al reservar. */
+  alsoInCategories?: TreatmentCategory[];
 };
 
 export const SALON_TREATMENT_CATEGORIES: TreatmentCategory[] = [...TREATMENT_CATEGORIES];
@@ -21,7 +23,13 @@ export const SALON_TREATMENT_OPTIONS: SalonTreatmentOption[] = SALON_TREATMENTS.
   subtitle: t.subtitle,
   bookingNote: t.bookingNote,
   category: t.category,
+  alsoInCategories: t.alsoInCategories,
 }));
+
+/** ¿Este servicio se muestra en esa categoría al reservar? */
+export function treatmentOptionInCategory(option: SalonTreatmentOption, category: TreatmentCategory): boolean {
+  return option.category === category || (option.alsoInCategories?.includes(category) ?? false);
+}
 
 /** Cierre martes–viernes: último minuto del día en que puede terminar un servicio (16:30). */
 export const SALON_LAST_SERVICE_END_MINUTES_TUE_FRI = 16 * 60 + 30;

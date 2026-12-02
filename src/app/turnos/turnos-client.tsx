@@ -25,7 +25,8 @@ import {
 import { DepositCancelPolicyNotice } from "@/components/deposit-cancel-policy-notice";
 import { findSalonTreatmentById } from "@/lib/treatments/catalog";
 import type { TreatmentCategory } from "@/lib/treatments/catalog";
-import { formatArs, summarizeDepositForTreatments } from "@/lib/treatments/deposit";
+import { formatArs, formatDepositRate, summarizeDepositForTreatments } from "@/lib/treatments/deposit";
+import { isSoloComboTreatmentId, soloTreatmentMessage } from "@/lib/treatments/booking-rules";
 
 type TurnosClientProps = {
   initialTreatment?: string;
@@ -133,6 +134,7 @@ export default function TurnosClient({ initialTreatment = "" }: TurnosClientProp
     depositExempt,
     depositSource,
     depositAmountArs: depositSummary?.depositAmountArs ?? 0,
+    depositAlways: depositSummary?.depositAlways ?? false,
   });
 
   const hasSlot = Boolean(selectedServices.length > 0 && selectedDate && selectedTime);
@@ -579,6 +581,15 @@ export default function TurnosClient({ initialTreatment = "" }: TurnosClientProp
     onToggleTreatmentId: (id: string) => {
       setSelectedServiceIds((prev) => {
         if (prev.includes(id)) return prev.filter((x) => x !== id);
+        if (isSoloComboTreatmentId(id) && prev.length > 0) {
+          setServiceLimitHint(soloTreatmentMessage(id));
+          return prev;
+        }
+        const soloSelected = prev.find((x) => isSoloComboTreatmentId(x));
+        if (soloSelected) {
+          setServiceLimitHint(soloTreatmentMessage(soloSelected));
+          return prev;
+        }
         if (id === "servicio-completo" && prev.length > 0) {
           setServiceLimitHint("No podés seleccionar Servicio completo porque ya elegiste otros servicios.");
           return prev;
@@ -608,7 +619,8 @@ export default function TurnosClient({ initialTreatment = "" }: TurnosClientProp
       setServiceSelectionConfirmed(false);
       setDateStepConfirmed(false);
     },
-    comboHintText: "Podés elegir hasta 4 servicios. Servicio completo va solo y Keratina debe quedar al final.",
+    comboHintText:
+      "Podés elegir hasta 4 servicios. La cita diagnóstico, mechas, balayage, reflejos, alisado y permanente van solos. Keratina debe quedar al final.",
     comboDurationLabel: totalSelectedDurationLabel,
     comboAlertText: serviceLimitHint,
     variant: "light" as const,
@@ -817,7 +829,7 @@ export default function TurnosClient({ initialTreatment = "" }: TurnosClientProp
                   </p>
                   <p className="mt-1 text-[12px] text-[#7f7c7a]">
                     {requiresDeposit
-                      ? "Para reservar el horario abonás una seña del 20% con débito en Mercado Pago. El turno se confirma al acreditar el pago."
+                      ? `Para reservar el horario abonás una seña${depositSummary?.depositRate ? ` del ${formatDepositRate(depositSummary.depositRate)}` : ""} con débito en Mercado Pago. El turno se confirma al acreditar el pago.`
                       : depositExempt && treatmentNeedsDeposit
                         ? "Como clienta preferencial no abonás seña online. Al confirmar, el turno queda agendado."
                         : "Este servicio se reserva sin pago online. Te enviamos recordatorio por WhatsApp antes del turno."}
@@ -825,7 +837,7 @@ export default function TurnosClient({ initialTreatment = "" }: TurnosClientProp
                   {requiresDeposit && depositSummary && depositSummary.depositAmountArs > 0 ? (
                     <div className="mt-3 rounded-xl border border-[var(--premium-gold-light)]/25 bg-[var(--premium-gold-light)]/8 px-3 py-3">
                       <p className="text-[10px] font-bold tracking-[0.12em] text-[var(--premium-gold-light)] uppercase">
-                        Seña a pagar (20%)
+                        Seña a pagar{depositSummary.depositRate ? ` (${formatDepositRate(depositSummary.depositRate)})` : ""}
                       </p>
                       <p className="mt-1 font-heading text-[22px] font-semibold text-[#1c1b1b]">
                         {depositSummary.priceIsFrom ? "Desde " : ""}

@@ -19,6 +19,12 @@ export type ColorBookingSection = {
 
 export const COLOR_BOOKING_SECTIONS: ColorBookingSection[] = [
   {
+    id: "diagnostico",
+    title: "Cita diagnóstico",
+    subtitle: "Sin costo",
+    treatmentIds: ["cita-diagnostico"],
+  },
+  {
     id: "crecimiento",
     title: "Color en crecimiento",
     subtitle: "Incluye cierre técnico y modelado",
@@ -39,6 +45,7 @@ export const COLOR_BOOKING_SECTIONS: ColorBookingSection[] = [
     id: "tecnico",
     title: "Color técnico",
     subtitle: "Incluye cierre técnico, Plex y modelado",
+    notice: "Para reservar se abona una seña del 50% por Mercado Pago.",
     subsections: [
       {
         title: "Diseño mechas con papel",
@@ -49,11 +56,6 @@ export const COLOR_BOOKING_SECTIONS: ColorBookingSection[] = [
         title: "Balayage",
         subtitle: "El valor puede variar según procesos químicos previos",
         treatmentIds: ["balayage-corto", "balayage-medio", "balayage-largo"],
-      },
-      {
-        title: "Air Touch",
-        subtitle: "El valor puede variar según procesos químicos previos",
-        treatmentIds: ["air-touch-corto", "air-touch-medio", "air-touch-largo"],
       },
       {
         title: "Reflejos con gorra · diseño personalizado",

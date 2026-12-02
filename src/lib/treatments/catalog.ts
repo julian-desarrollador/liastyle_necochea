@@ -33,7 +33,16 @@ export type SalonTreatment = {
   /** True cuando el subtitle dice “desde $…”. */
   priceIsFrom?: boolean;
   imageUrl: string;
+  /** Tasa de seña propia (0.5 = 50%). Sin valor: la general (`PUBLIC_DEPOSIT_RATE`). */
+  depositRate?: number;
+  /** Cobra seña siempre: con la seña general apagada y también a las VIP (Analia, dic 2026). */
+  depositAlways?: boolean;
+  /** Otras categorías donde también se muestra al reservar (ej. Cita diagnóstico). */
+  alsoInCategories?: TreatmentCategory[];
 };
+
+/** Cita sin costo antes de decoloración, cambio de color o alisado (Analia, dic 2026). */
+export const CITA_DIAGNOSTICO_ID = "cita-diagnostico";
 
 /** Servicios oficiales Lia Style Necochea (precios y duraciones según Analia, jun 2026). */
 export const SALON_TREATMENTS: SalonTreatment[] = [
@@ -113,6 +122,20 @@ export const SALON_TREATMENTS: SalonTreatment[] = [
   },
 
   // ── Color ─────────────────────────────────────────────────────────────────
+  {
+    id: CITA_DIAGNOSTICO_ID,
+    name: "Cita diagnóstico",
+    subtitle: "20 min · Sin costo",
+    bookingNote: "Para decoloración, cambio de color o alisado",
+    description:
+      "Es cuando querés realizarte un proceso de decoloración, cambiar de color o hacerte un alisado. Sin costo.",
+    category: "Color",
+    alsoInCategories: ["Cambio de estructura"],
+    durationLabel: "20 min",
+    durationMinutes: 20,
+    priceFromArs: 0,
+    imageUrl: IMG.color,
+  },
   {
     id: "correccion-color",
     name: "Corrección de color",
@@ -223,6 +246,8 @@ export const SALON_TREATMENTS: SalonTreatment[] = [
     durationMinutes: 300,
     priceFromArs: 150000,
     imageUrl: IMG.mechas,
+    depositRate: 0.5,
+    depositAlways: true,
   },
   {
     id: "mechas-papel-medio",
@@ -234,6 +259,8 @@ export const SALON_TREATMENTS: SalonTreatment[] = [
     durationMinutes: 300,
     priceFromArs: 200000,
     imageUrl: IMG.mechas,
+    depositRate: 0.5,
+    depositAlways: true,
   },
   {
     id: "mechas-papel-largo",
@@ -246,6 +273,8 @@ export const SALON_TREATMENTS: SalonTreatment[] = [
     priceFromArs: 250000,
     priceIsFrom: true,
     imageUrl: IMG.mechas,
+    depositRate: 0.5,
+    depositAlways: true,
   },
   {
     id: "balayage-corto",
@@ -258,6 +287,8 @@ export const SALON_TREATMENTS: SalonTreatment[] = [
     durationMinutes: 300,
     priceFromArs: 150000,
     imageUrl: IMG.mechas,
+    depositRate: 0.5,
+    depositAlways: true,
   },
   {
     id: "balayage-medio",
@@ -270,6 +301,8 @@ export const SALON_TREATMENTS: SalonTreatment[] = [
     durationMinutes: 300,
     priceFromArs: 200000,
     imageUrl: IMG.mechas,
+    depositRate: 0.5,
+    depositAlways: true,
   },
   {
     id: "balayage-largo",
@@ -283,40 +316,8 @@ export const SALON_TREATMENTS: SalonTreatment[] = [
     priceFromArs: 250000,
     priceIsFrom: true,
     imageUrl: IMG.mechas,
-  },
-  {
-    id: "air-touch-corto",
-    name: "Air Touch · corto (hombro)",
-    subtitle: "5 h+ · $150.000",
-    description: "Iluminación con técnica Air Touch. Incluye cierre técnico, Plex y modelado.",
-    category: "Color",
-    durationLabel: "5 h+",
-    durationMinutes: 300,
-    priceFromArs: 150000,
-    imageUrl: IMG.mechas,
-  },
-  {
-    id: "air-touch-medio",
-    name: "Air Touch · medios",
-    subtitle: "5 h+ · $200.000",
-    description: "Iluminación con técnica Air Touch. Incluye cierre técnico, Plex y modelado.",
-    category: "Color",
-    durationLabel: "5 h+",
-    durationMinutes: 300,
-    priceFromArs: 200000,
-    imageUrl: IMG.mechas,
-  },
-  {
-    id: "air-touch-largo",
-    name: "Air Touch · largos",
-    subtitle: "5 h+ · desde $250.000",
-    description: "Iluminación con técnica Air Touch. Incluye cierre técnico, Plex y modelado.",
-    category: "Color",
-    durationLabel: "5 h+",
-    durationMinutes: 300,
-    priceFromArs: 250000,
-    priceIsFrom: true,
-    imageUrl: IMG.mechas,
+    depositRate: 0.5,
+    depositAlways: true,
   },
   {
     id: "reflejos-gorra-corto",
@@ -329,6 +330,8 @@ export const SALON_TREATMENTS: SalonTreatment[] = [
     durationMinutes: 180,
     priceFromArs: 120000,
     imageUrl: IMG.mechas,
+    depositRate: 0.5,
+    depositAlways: true,
   },
   {
     id: "reflejos-gorra-medio",
@@ -341,6 +344,8 @@ export const SALON_TREATMENTS: SalonTreatment[] = [
     durationMinutes: 180,
     priceFromArs: 160000,
     imageUrl: IMG.mechas,
+    depositRate: 0.5,
+    depositAlways: true,
   },
   {
     id: "reflejos-gorra-largo",
@@ -354,6 +359,8 @@ export const SALON_TREATMENTS: SalonTreatment[] = [
     priceFromArs: 200000,
     priceIsFrom: true,
     imageUrl: IMG.mechas,
+    depositRate: 0.5,
+    depositAlways: true,
   },
 
   // ── Tratamientos ──────────────────────────────────────────────────────────
@@ -527,6 +534,46 @@ export const SALON_TREATMENTS: SalonTreatment[] = [
  * // - Corte de puntas + Tratamiento · 1 h 30 · $65.000
  * // - Corte de puntas + Máscara · 1 h 30 · $55.000
  */
+/**
+ * Air Touch fuera del menú (Analia, dic 2026). Se conserva para resolver reservas antiguas por id.
+ */
+export const ARCHIVED_AIR_TOUCH_TREATMENTS: SalonTreatment[] = [
+  {
+    id: "air-touch-corto",
+    name: "Air Touch · corto (hombro)",
+    subtitle: "5 h+ · $150.000",
+    description: "Iluminación con técnica Air Touch. Incluye cierre técnico, Plex y modelado.",
+    category: "Color",
+    durationLabel: "5 h+",
+    durationMinutes: 300,
+    priceFromArs: 150000,
+    imageUrl: IMG.mechas,
+  },
+  {
+    id: "air-touch-medio",
+    name: "Air Touch · medios",
+    subtitle: "5 h+ · $200.000",
+    description: "Iluminación con técnica Air Touch. Incluye cierre técnico, Plex y modelado.",
+    category: "Color",
+    durationLabel: "5 h+",
+    durationMinutes: 300,
+    priceFromArs: 200000,
+    imageUrl: IMG.mechas,
+  },
+  {
+    id: "air-touch-largo",
+    name: "Air Touch · largos",
+    subtitle: "5 h+ · desde $250.000",
+    description: "Iluminación con técnica Air Touch. Incluye cierre técnico, Plex y modelado.",
+    category: "Color",
+    durationLabel: "5 h+",
+    durationMinutes: 300,
+    priceFromArs: 250000,
+    priceIsFrom: true,
+    imageUrl: IMG.mechas,
+  },
+];
+
 export const ARCHIVED_CORTE_COMBO_TREATMENTS: SalonTreatment[] = [
   {
     id: "diseno-tendencias-nutricion",
@@ -594,14 +641,16 @@ export function findSalonTreatmentByName(name: string): SalonTreatment | undefin
   const t = name.trim();
   return (
     SALON_TREATMENTS.find((x) => x.name === t) ??
-    ARCHIVED_CORTE_COMBO_TREATMENTS.find((x) => x.name === t)
+    ARCHIVED_CORTE_COMBO_TREATMENTS.find((x) => x.name === t) ??
+    ARCHIVED_AIR_TOUCH_TREATMENTS.find((x) => x.name === t)
   );
 }
 
 export function findSalonTreatmentById(id: string): SalonTreatment | undefined {
   return (
     SALON_TREATMENTS.find((x) => x.id === id) ??
-    ARCHIVED_CORTE_COMBO_TREATMENTS.find((x) => x.id === id)
+    ARCHIVED_CORTE_COMBO_TREATMENTS.find((x) => x.id === id) ??
+    ARCHIVED_AIR_TOUCH_TREATMENTS.find((x) => x.id === id)
   );
 }
 

@@ -43,6 +43,7 @@ export async function POST(request: Request) {
       depositExempt: depositStatus.depositExempt,
       depositSource: depositStatus.source,
       depositAmountArs: deposit.depositAmountArs,
+      depositAlways: deposit.depositAlways,
     });
 
     if (needsDeposit) {

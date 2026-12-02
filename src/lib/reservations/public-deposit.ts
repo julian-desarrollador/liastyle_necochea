@@ -12,6 +12,7 @@ export function isPublicOnlineDepositEnabled(): boolean {
 }
 
 const NO_DEPOSIT_IDS = new Set([
+  "cita-diagnostico",
   "diseno-tendencias",
   // TEMP: sin seña online para test (después sacar de la lista si vuelve a cobrar)
   "puntas",
@@ -33,16 +34,19 @@ export function treatmentRequiresPublicDeposit(treatmentId: string): boolean {
 
 /**
  * ¿Esta reserva de la web paga seña? La usan el servidor y la pantalla de turnos.
- * Si Analia marcó a la clienta con "Cobrar seña" (`manual_charge`), paga siempre: con la seña
- * general apagada y con cualquier servicio (el motivo es que faltó, no el servicio).
+ * - Servicios con `depositAlways` (mechas, balayage, reflejos: 50%) pagan siempre, también VIP.
+ * - Si Analia marcó a la clienta con "Cobrar seña" (`manual_charge`), paga siempre: con la seña
+ *   general apagada y con cualquier servicio (el motivo es que faltó, no el servicio).
  */
 export function publicBookingRequiresDeposit(input: {
   treatmentIds: string[];
   depositExempt: boolean;
   depositSource: string | null | undefined;
   depositAmountArs: number;
+  depositAlways?: boolean;
 }): boolean {
   if (!(input.depositAmountArs > 0)) return false;
+  if (input.depositAlways) return true;
   if (input.depositSource === "manual_charge") return true;
   if (input.depositExempt) return false;
   return input.treatmentIds.some((id) => treatmentRequiresPublicDeposit(id));
