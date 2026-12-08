@@ -1,6 +1,8 @@
+import { panelPaymentInfo, type PanelPaymentInfo } from "@/lib/panel/payment-view";
 import type { ReservationDoc } from "@/lib/reservations/types";
 
 export type PanelClientVisit = {
+  payment?: PanelPaymentInfo;
   id: string;
   treatmentName: string;
   category: string;
@@ -20,6 +22,7 @@ export function serializePanelClientVisit(r: ReservationDoc): PanelClientVisit {
     timeLocal: r.timeLocal,
     displayDate: r.displayDate,
     reservationStatus: r.reservationStatus,
+    payment: panelPaymentInfo(r),
     technicalNote: r.technicalNote?.trim() ? r.technicalNote.trim() : null,
   };
 }

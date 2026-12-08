@@ -1,3 +1,5 @@
+import type { PanelPaymentInfo } from "@/lib/panel/payment-view";
+
 export type PanelReservation = {
   id: string;
   treatmentId: string;
@@ -11,6 +13,8 @@ export type PanelReservation = {
   customerPhone: string;
   reservationStatus: string;
   paymentStatus: string;
+  /** Seña y precio para mostrar "Seña pagada" / "Falta cobrar". */
+  payment?: PanelPaymentInfo;
   cancelledBy?: "panel" | "customer" | "whatsapp" | "system" | null;
   source?: string;
   waReminder24hSentAt?: string | null;

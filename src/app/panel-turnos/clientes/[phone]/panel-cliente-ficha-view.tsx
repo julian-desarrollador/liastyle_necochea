@@ -34,6 +34,7 @@ import {
   type VisitChip,
 } from "@/lib/panel/client-ficha-view";
 import type { PanelClientVisit } from "@/lib/panel/client-serialize";
+import { paymentView, type PaymentTone } from "@/lib/panel/payment-view";
 import {
   BIRTH_MONTH_OPTIONS,
   ageAsOfToday,
@@ -165,6 +166,38 @@ function SectionTitle({
   );
 }
 
+const PAYMENT_TONE: Record<PaymentTone, string> = {
+  paid: "bg-emerald-100 text-emerald-900",
+  pending: "bg-amber-100 text-amber-900",
+  failed: "bg-red-100 text-red-900",
+  refunded: "bg-purple-100 text-purple-900",
+  none: "bg-gray-200 text-gray-800",
+};
+
+/**
+ * Seña del turno. "Sin seña" no se muestra para no llenar la ficha; solo cuando hubo seña.
+ * El "Falta cobrar" se omite en turnos cancelados.
+ */
+function PaymentLine({ visit }: { visit: PanelClientVisit }) {
+  const pay = visit.payment ? paymentView(visit.payment) : null;
+  if (!pay || pay.tone === "none") return null;
+  const showBalance = pay.balanceLabel && visit.reservationStatus !== "cancelled";
+  return (
+    <div className="mt-2 flex flex-wrap gap-2">
+      <span
+        className={`inline-flex rounded-full px-2.5 py-0.5 text-[15px] font-semibold ${PAYMENT_TONE[pay.tone]}`}
+      >
+        {pay.label}
+      </span>
+      {showBalance ? (
+        <span className="inline-flex rounded-full bg-gray-900 px-2.5 py-0.5 text-[15px] font-semibold text-white">
+          {pay.balanceLabel}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 function Chip({ chip }: { chip: VisitChip }) {
   return (
     <span
@@ -247,6 +280,7 @@ function FichaBody(props: PanelClienteFichaViewProps & { client: ClientInfo }) {
                   <Chip chip={visitChip(visit.reservationStatus)!} />
                 ) : null}
               </div>
+              <PaymentLine visit={visit} />
             </article>
           ))}
         </section>
@@ -557,6 +591,7 @@ function VisitCard({
         </p>
         {chip ? <Chip chip={chip} /> : null}
       </div>
+      <PaymentLine visit={visit} />
 
       {!isEditing && visit.technicalNote ? (
         <div className="mt-3 rounded-xl bg-[#7da3c4]/12 px-3 py-3">

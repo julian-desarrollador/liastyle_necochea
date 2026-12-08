@@ -74,6 +74,8 @@ export type ReservationDoc = {
   /** Monto de seña cobrado online vía Mercado Pago (cuando aplica). */
   depositAmountArs?: number;
   depositRate?: number;
+  /** Precio total de los servicios al reservar (para mostrar cuánto falta cobrar). */
+  priceFromArs?: number;
   /** True si el precio base del servicio/combo es “desde”. */
   depositPriceIsFrom?: boolean;
   cancelReason?: string | null;

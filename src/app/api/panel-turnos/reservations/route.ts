@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import { listAgendaBlocksForCalendarMonth, type SalonAgendaBlockDoc } from "@/lib/booking/agenda-blocks";
 import { getDb } from "@/lib/mongodb";
+import { panelPaymentInfo } from "@/lib/panel/payment-view";
 import { verifyPanelCookie } from "@/lib/panel-turnos-auth";
 import { listReservationsForCalendarMonth } from "@/lib/reservations/admin-queries";
 import { expirePendingReservations } from "@/lib/reservations/service";
@@ -22,6 +23,7 @@ function serialize(r: ReservationDoc) {
     customerPhone: r.customerPhone,
     reservationStatus: r.reservationStatus,
     paymentStatus: r.paymentStatus,
+    payment: panelPaymentInfo(r),
     cancelledBy: r.cancelledBy ?? null,
     source: r.source ?? "app_turnos",
     externalReference: r.externalReference ?? null,

@@ -23,6 +23,7 @@ import {
   isReservationTimeFocused,
 } from "@/lib/booking/panel-now-focus";
 import { canonicalPhoneDigitsAR } from "@/lib/customer/phone-canonical-ar";
+import { paymentView, type PaymentTone } from "@/lib/panel/payment-view";
 import { panelDurationLabel } from "@/lib/treatments/catalog";
 
 import type { PanelReservation } from "@/components/panel/panel-types";
@@ -109,44 +110,13 @@ function reservationStatusChip(
   };
 }
 
-function paymentStatusChip(paymentStatus: string): {
-  badge: string;
-  badgeClass: string;
-} {
-  switch (paymentStatus) {
-    case "approved":
-    case "simulated_paid":
-      return {
-        badge: "Pago: pagado",
-        badgeClass: "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200",
-      };
-    case "pending":
-      return {
-        badge: "Pago: pendiente",
-        badgeClass: "bg-amber-50 text-amber-800 ring-1 ring-amber-200",
-      };
-    case "failed":
-      return {
-        badge: "Pago: fallido",
-        badgeClass: "bg-red-50 text-red-800 ring-1 ring-red-200",
-      };
-    case "refunded":
-      return {
-        badge: "Pago: reembolsado",
-        badgeClass: "bg-purple-50 text-purple-800 ring-1 ring-purple-200",
-      };
-    case "not_required":
-      return {
-        badge: "Pago: no requerido",
-        badgeClass: "bg-gray-100 text-gray-700",
-      };
-    default:
-      return {
-        badge: `Pago: ${paymentStatus || "—"}`,
-        badgeClass: "bg-gray-100 text-gray-700",
-      };
-  }
-}
+const PAYMENT_TONE_CLASS: Record<PaymentTone, string> = {
+  paid: "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200",
+  pending: "bg-amber-50 text-amber-800 ring-1 ring-amber-200",
+  failed: "bg-red-50 text-red-800 ring-1 ring-red-200",
+  refunded: "bg-purple-50 text-purple-800 ring-1 ring-purple-200",
+  none: "bg-gray-100 text-gray-700",
+};
 
 function formatWaTimestamp(iso: string): string {
   const date = new Date(iso);
@@ -332,7 +302,14 @@ export const PanelReservationCard = forwardRef<HTMLElement, PanelReservationCard
     const focused = isReservationTimeFocused(r.timeLocal, selectedDateKey);
     const inProgress = isReservationInProgress(r.timeLocal, r.treatmentId, selectedDateKey);
     const chip = reservationStatusChip(r, inProgress);
-    const payChip = paymentStatusChip(r.paymentStatus);
+    const pay = paymentView(
+      r.payment ?? {
+        paymentStatus: r.paymentStatus,
+        depositAmountArs: null,
+        priceFromArs: null,
+        priceIsFrom: false,
+      },
+    );
     const duration = panelDurationLabel(r.treatmentName, r.category);
     const customerName = r.customerName.trim() || "Cliente";
     const canManage = r.reservationStatus === "confirmed" || r.reservationStatus === "pending_payment";
@@ -423,14 +400,21 @@ export const PanelReservationCard = forwardRef<HTMLElement, PanelReservationCard
               {chip.showCheck ? <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} /> : null}
               {chip.badge}
             </span>
-            <span
-              className={[
-                "inline-flex items-center rounded-full px-3 py-1.5 text-[13px] font-semibold",
-                payChip.badgeClass,
-              ].join(" ")}
-            >
-              {payChip.badge}
-            </span>
+            {pay ? (
+              <span
+                className={[
+                  "inline-flex items-center rounded-full px-3 py-1.5 text-[13px] font-semibold",
+                  PAYMENT_TONE_CLASS[pay.tone],
+                ].join(" ")}
+              >
+                {pay.label}
+              </span>
+            ) : null}
+            {pay?.balanceLabel && r.reservationStatus !== "cancelled" ? (
+              <span className="inline-flex items-center rounded-full bg-gray-900 px-3 py-1.5 text-[13px] font-semibold text-white">
+                {pay.balanceLabel}
+              </span>
+            ) : null}
           </div>
           {chip.detail ? (
             <p className="mt-1.5 text-[11px] font-medium text-gray-500">{chip.detail}</p>
